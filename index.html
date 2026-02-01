@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<title>'the wiki... xD</title>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Searcher // ENIGMA_OS</title>
+    <style>
+        :root {
+            --bg: #111111;
+            --panel: #222222;
+            --border: #444444;
+            --accent: #007acc;
+            --text: #eeeeee;
+        }
+
+        .theme-green { --accent: #00ff00; --border: #004400; }
+        .theme-white { --bg: #e0e0e0; --panel: #ffffff; --border: #aaaaaa; --text: #111111; --accent: #d32f2f; }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: "Lucida Console", Monaco, monospace;
+            background: var(--bg); color: var(--text); overflow: hidden;
+        }
+
+        #gate {
+            position: fixed; inset: 0; background: #000;
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+        }
+
+        .login-card {
+            border: 1px solid var(--accent);
+            padding: 30px; background: var(--panel); width: 320px;
+        }
+
+        input {
+            background: #000; border: 1px solid var(--border);
+            color: var(--accent); padding: 10px; width: 100%;
+            box-sizing: border-box; margin-bottom: 15px; outline: none;
+        }
+
+        #interface { display: none; height: 100vh; flex-direction: column; }
+
+        .header {
+            background: var(--panel); border-bottom: 2px solid var(--border);
+            display: flex; align-items: center; padding: 5px 15px; gap: 10px;
+        }
+
+        .address-bar { flex-grow: 1; font-size: 12px; }
+
+        .btn-sq {
+            background: var(--panel); border: 1px solid var(--border);
+            color: var(--text); padding: 5px 15px; cursor: pointer; font-size: 12px;
+        }
+
+        .btn-sq:hover { border-color: var(--accent); color: var(--accent); }
+
+        #settings-panel {
+            display: none; position: absolute; top: 45px; right: 10px;
+            width: 320px; background: var(--panel); border: 1px solid var(--accent);
+            z-index: 500; padding: 15px; max-height: 85vh; overflow-y: auto;
+        }
+
+        .section-label { color: var(--accent); font-size: 11px; margin: 10px 0 5px 0; border-bottom: 1px solid var(--border); }
+        .opt-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 11px; border-bottom: 1px solid #333; }
+
+        iframe { flex-grow: 1; border: none; background: #fff; }
+        
+        .footer-link { padding: 5px; font-size: 10px; background: var(--panel); border-top: 1px solid var(--border); }
+        .footer-link a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body id="main-body">
+
+    <div id="gate">
+        <div class="login-card">
+            <div style="font-size: 11px; color: var(--accent); margin-bottom:15px;">Register, or go anonymous?</div>
+            <input type="text" id="username" placeholder="IDENT_ID" autocomplete="off">
+            <input type="password" id="password" placeholder="PASS_CODE" autocomplete="off">
+            <button class="btn-sq" style="width:100%; margin-bottom:10px;" onclick="entry()">INITIALIZE SESSION</button>
+            <button class="btn-sq" style="width:100%; background:transparent; border-color:#555;" onclick="anonEntry()">GO ANONYMOUS</button>
+        </div>
+    </div>
+
+    <div id="interface">
+        <div class="header">
+            <div id="display-user" style="font-size: 10px; color: var(--accent); min-width: 80px;">GUEST</div>
+            <input type="text" id="url-field" class="address-bar" value="https://en.m.wikipedia.org">
+            <button class="btn-sq" onclick="nav()">LOAD</button>
+            <button class="btn-sq" onclick="toggleSets()">CONFIG</button>
+        </div>
+
+        <iframe id="viewport" src="https://en.m.wikipedia.org"></iframe>
+
+        <div id="settings-panel">
+            <div class="section-label">// APPEARANCE_THEMES</div>
+            <div class="opt-row"><span>dark'LOLL</span><button class="btn-sq" onclick="setTheme('')">SET</button></div>
+            <div class="opt-row"><span>Terminal Green</span><button class="btn-sq" onclick="setTheme('theme-green')">SET</button></div>
+            <div class="opt-row"><span>White [ for dum ppl onli ]</span><button class="btn-sq" onclick="setTheme('theme-white')">SET</button></div>
+
+            <div class="section-label">// SYSTEM_PROTOCOLS</div>
+            <div id="options-grid"></div>
+        </div>
+
+        <div class="footer-link" style="text-align: center;">
+            <a href="https://delemencia.github.io" target="_blank">OUR WEB CHECK IT OUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUT</a>
+        </div>
+    </div>
+
+    <script>
+        const protocols = ["NODE_ENCRYPT", "JS_STRICT", "DOM_ISOLATE", "CSS_CLEAN", "HEADER_SPOOF", "PROXY_TUNNEL", "META_PURGE", "SILENT_LOG", "CACHE_LOCK", "HEX_STREAM"];
+
+        function entry() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if(u && p) {
+                startSession(u);
+            } else {
+                alert("CREDENTIALS_REQUIRED");
+            }
+        }
+
+        function anonEntry() {
+            startSession("User");
+        }
+
+        function startSession(name) {
+            document.getElementById('display-user').innerText = name.toUpperCase();
+            document.getElementById('gate').style.display = 'none';
+            document.getElementById('interface').style.display = 'flex';
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = "";
+            protocols.forEach(o => {
+                grid.innerHTML += `<div class="opt-row"><span>${o}</span><input type="checkbox" checked></div>`;
+            });
+        }
+
+        function setTheme(t) {
+            document.getElementById('main-body').className = t;
+        }
+
+        function nav() {
+            let target = document.getElementById('url-field').value;
+            if(!target.startsWith('http')) target = 'https://' + target;
+            document.getElementById('viewport').src = target;
+        }
+
+        function toggleSets() {
+            const p = document.getElementById('settings-panel');
+            p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>
